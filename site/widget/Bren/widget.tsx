@@ -1,4 +1,4 @@
-import { Button, HStack, Image, Link, Script, Text, VStack, Widget } from "scripting"
+import { Button, HStack, Image, Link, Script, Text, VStack, Widget, ZStack } from "scripting"
 import { CheckIn, readHistory } from "./app_intents"
 import { progress } from "./calendar"
 
@@ -13,29 +13,27 @@ const p = (points: number) => points * scale
 function Tracker() {
   return (
     <VStack alignment="leading" spacing={p(12)}>
-      <HStack spacing={p(5)}>
-        <Image systemName="flame.fill" font={p(22)} foregroundStyle="#FFE0A0" />
-        <Text font={{ size: p(23), weight: "bold" }} foregroundStyle="#FFFFFF" lineLimit={1}>
-          {`连续 ${state.streak} 天`}
-        </Text>
-      </HStack>
+      <Text font={{ size: p(23), weight: "semibold" }} foregroundStyle="#17364E" lineLimit={1}>
+        {`连续 ${state.streak} 天`}
+      </Text>
       <Button buttonStyle="plain" intent={CheckIn(undefined)}>
-        <HStack spacing={p(5)} frame={{ width: p(108), height: p(34) }}
-          background={{ style: "#FFFFFF", shape: "capsule" }}>
-          <Image systemName={state.checked ? "checkmark.circle.fill" : "pawprint.fill"}
-            font={p(16)} foregroundStyle="#195A93" />
-          <Text foregroundStyle="#195A93" font={{ size: p(14), weight: "semibold" }}>
+        <HStack spacing={p(6)} frame={{ width: p(108), height: p(35) }}
+          background={{ style: state.checked ? "#D4E5EF" : "#234860", shape: "capsule" }}>
+          <Image systemName={state.checked ? "checkmark.circle.fill" : "checkmark.circle"}
+            font={p(16)} foregroundStyle={state.checked ? "#234860" : "#FFFFFF"} />
+          <Text foregroundStyle={state.checked ? "#234860" : "#FFFFFF"} font={{ size: p(14), weight: "semibold" }}>
             {state.checked ? "已打卡" : "今日打卡"}
           </Text>
         </HStack>
       </Button>
       <HStack spacing={p(6)}>
+
         {state.slots.map(day => (
           <VStack key={day.label} spacing={p(5)} frame={{ width: p(18) }}>
             <Text font={{ size: p(11), weight: day.current ? "bold" : "regular" }}
-              foregroundStyle={day.current ? "#FFE0A0" : "#FFFFFF"}>{day.label}</Text>
+              foregroundStyle={day.current ? "#0B6F86" : "#345870"}>{day.label}</Text>
             <Image systemName={day.done ? "checkmark.circle.fill" : day.current ? "circle" : "circle.fill"}
-              foregroundStyle={day.current ? "#FFE0A0" : "#FFFFFF"}
+              foregroundStyle={day.current ? "#0B6F86" : "#345870"}
               font={p(day.current || day.done ? 16 : 8)} opacity={day.current || day.done ? 1 : 0.45}
               frame={{ width: p(18), height: p(18) }} />
           </VStack>
@@ -48,29 +46,28 @@ function Tracker() {
 function Bren() {
   const frame = { width, height }
   if (small) {
-    return <VStack frame={frame} widgetBackground="#22639D" widgetURL={daily}><Tracker /></VStack>
+    return <VStack frame={frame} widgetBackground="#EAF3F9" widgetURL={daily}><Tracker /></VStack>
   }
-  const art = state.checked ? "Bren-cat-done.png" : "Bren-cat.png"
-  const size = Math.min(height * 0.935, width * 0.44)
   return (
-    <HStack spacing={0} frame={frame} widgetBackground="#296EB5"
-      background={{
-        gradient: [
-          { color: "#2164A9", location: 0 },
-          { color: "#3984C9", location: 0.48 },
-          { color: "#A4DAF6", location: 1 }
-        ],
-        startPoint: { x: 0, y: 0.9 }, endPoint: { x: 1, y: 0.15 }
-      }}>
-      <VStack frame={{ width: width * 0.56, height }}><Tracker /></VStack>
-      <Link url={daily}>
-        <VStack frame={{ width: width * 0.44, height, alignment: "bottom" }}>
-          <Image filePath={Script.directory + "/" + art} resizable
-            frame={{ width: size, height: size }} widgetAccentedRenderingMode="fullColor"
-            accessibilityLabel="和小猫一起做每日一练" />
-        </VStack>
-      </Link>
-    </HStack>
+    <ZStack frame={frame} widgetBackground="#EAF3F9">
+      <Image filePath={Script.directory + "/ridge.png"} resizable frame={frame}
+        widgetAccentedRenderingMode="fullColor" />
+      <HStack spacing={0}>
+        <VStack frame={{ width: width * 0.56, height }}><Tracker /></VStack>
+        <Link url={daily}>
+          <VStack frame={{ width: width * 0.44, height, alignment: "topTrailing" }}>
+            <HStack spacing={p(5)} frame={{ width: p(99), height: p(32) }}
+              background={{ style: state.checked ? "#234860" : "rgba(255,255,255,0.74)", shape: "capsule" }}
+              padding={{ top: p(14), trailing: p(15) }}>
+              <Text foregroundStyle={state.checked ? "#FFFFFF" : "#234860"}
+                font={{ size: p(13), weight: "semibold" }}>每日一练</Text>
+              <Image systemName="arrow.up.right" font={p(12)}
+                foregroundStyle={state.checked ? "#FFFFFF" : "#234860"} />
+            </HStack>
+          </VStack>
+        </Link>
+      </HStack>
+    </ZStack>
   )
 }
 

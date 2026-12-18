@@ -39,43 +39,42 @@ h1 {font-size:clamp(28px,3vw,37px);font-weight:660;letter-spacing:-.035em;line-h
 .intro {font-size:15px;color:var(--muted);margin:12px 0 28px;text-wrap:pretty}
 .demo {container-type:inline-size;max-width:448px}
 .widget {
-  font-size:1vw;font-size:1cqw;aspect-ratio:360/170;display:flex;color:white;
-  background:linear-gradient(71deg,#2164a9 4%,#3984c9 47%,#a4daf6 98%);
+  font-size:1vw;font-size:1cqw;aspect-ratio:360/170;display:flex;color:#17364e;position:relative;
+  background:#eaf3f9;
   border-radius:7.4em;overflow:hidden;isolation:isolate;
   box-shadow:0 14px 28px -12px #19518952,inset 0 1px 0 #ffffff47
 }
 .tracker {flex:0 0 56%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3.33em;padding-left:5.5em}
 .streak {display:flex;align-items:center;gap:1.4em;white-space:nowrap}
 .streak span {font-size:6.4em;font-weight:690;line-height:1.17;letter-spacing:-.02em}
-.streak svg {width:6.1em;height:6.1em}
+.ridge {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #tick {
-  position:relative;background:white;color:#195a93;display:flex;align-items:center;justify-content:center;
-  gap:1.4em;border-radius:10em;width:30em;height:9.45em;transition:transform .18s;
+  position:relative;background:#234860;color:white;display:flex;align-items:center;justify-content:center;
+  gap:1.4em;border-radius:10em;width:30em;height:9.72em;transition:transform .18s;
   -webkit-user-select:none;user-select:none;text-decoration:none
 }
 #tick::before {content:"";position:absolute;inset:-1.4em 0}
 #tick:hover {transform:translateY(-1px)}
 #tick:active {transform:scale(.95)}
-#tick[aria-disabled="true"] {cursor:default;transform:none}
+#tick[aria-disabled="true"] {cursor:default;transform:none;background:#d4e5ef;color:#234860}
 #tick svg {width:4.45em;height:4.45em}
 #tick span {font-weight:630;font-size:3.9em;white-space:nowrap}
-.widget .ticked,.widget.done .paw {display:none}
-.widget.done .ticked {display:block}
-#week {display:flex;gap:1.67em;line-height:1.2}
+.done #tick circle {fill:currentColor}
+.done #tick path {stroke:white}
+#week {display:flex;color:#345870;gap:1.67em;line-height:1.2}
 #week li {display:flex;flex-direction:column;align-items:center;gap:.45em;width:1.635em;font-size:3.05em}
-#week .current {color:#ffe0a0;font-weight:700}
+#week .current {color:#0b6f86;font-weight:700}
 #week i {width:1.635em;height:1.635em;display:grid;place-items:center;position:relative}
 #week i::before {content:"";width:.74em;height:.74em;background:currentColor;opacity:.45;border-radius:50%;box-sizing:border-box}
 #week .current i::before,#week .checked i::before {opacity:1;width:1.44em;height:1.44em}
 #week .current:not(.checked) i::before {background:transparent;border:.16em solid}
-#week .checked i::after {content:"";position:absolute;width:.55em;height:.29em;transform:translateY(-.065em) rotate(-45deg);border:solid #2d74b6;border-width:0 0 .17em .17em}
-#cat {display:grid;flex:0 0 44%;align-items:end;position:relative;outline-offset:-5px}
-#cat img {grid-area:1/1;width:100%;height:auto;display:block;transform-origin:bottom center;transition:opacity .13s,transform .28s}
-#cat .happy,.done #cat img:first-child {opacity:0}
-.done #cat .happy {opacity:1;animation:hello .48s cubic-bezier(.19,1,.28,1)}
-@media(hover:hover){#cat:hover img{transform:scale(1.035) rotate(-2deg)}}
-@keyframes hello {0%{transform:scale(.86) translateY(6%)}55%{transform:scale(1.045)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){#cat img,.done #cat .happy,#tick{animation:none;transition:none;transform:none}}
+#week .checked i::after {content:"";position:absolute;width:.55em;height:.29em;transform:translateY(-.065em) rotate(-45deg);border:solid #fff;border-width:0 0 .17em .17em}
+#practice {flex:1;display:flex;justify-content:flex-end;align-items:flex-start;padding:3.89em 4.17em 0 0;outline-offset:-5px;text-decoration:none}
+#practice span {display:inline-flex;align-items:center;justify-content:center;gap:.38em;font-size:3.61em;font-weight:600;line-height:1;width:7.62em;height:2.46em;color:#234860;background:#ffffffbd;border-radius:10em;transition:background .25s,color .25s,transform .2s}
+#practice svg {width:.92em;height:.92em}
+#practice:hover span {transform:translateY(-1px);background:white}
+.done #practice span {background:#234860;color:white}
+@media(prefers-reduced-motion:reduce){#practice span,#tick{transition:none;transform:none!important}}
 .caption {min-height:42px;margin-top:7px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:13px;color:var(--muted)}
 #reset {min-height:42px;font-weight:600}
 .steps {background:#ffffff8f;border-radius:26px;margin:10px;padding:32px clamp(24px,3vw,42px)}

@@ -24,7 +24,7 @@ function render(checked) {
     item.append(document.createElement("i"))
     return item
   }))
-  $("#status").textContent = checked ? "击掌成功！仅作预览" : "互动预览，不计入正式打卡"
+  $("#status").textContent = checked ? "已打卡，仅作预览" : "互动预览，不计入正式打卡"
   reset.hidden = !checked
 }
 
