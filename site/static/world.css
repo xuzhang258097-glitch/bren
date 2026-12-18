@@ -1,0 +1,137 @@
+/* Geography atlas */
+#world {scroll-margin-top:14px}
+.world-panel {
+  --warm:#c6543d;--cold:#154d92;--site-dot:#144965;
+  display:block;position:relative;inset:auto;margin:0;padding:18px;
+  width:100%;max-width:none;max-height:none;min-width:0;border-radius:21px;
+  background:var(--field);border:1px solid var(--line);box-shadow:inset 0 1px 0 #fff2;
+  backdrop-filter:none;overscroll-behavior:auto
+}
+.world-panel:modal {position:fixed;inset:0;margin:auto;background:var(--sheet);padding:22px;
+  width:min(1570px,97vw);max-height:96svh;overscroll-behavior:contain;overflow:auto;
+  box-shadow:var(--shadow);backdrop-filter:blur(22px)}
+body:has(.world-panel:modal) {overflow:hidden}
+.world-panel:not(:modal) [data-map="close"],.world-panel:modal [data-map="expand"] {display:none}
+.world-header,.world-panel button,.layers,.world-controls,.world-controls>div,.world-chooser,.world-coords,.world-actions,
+.world-actions a,.world-legend,.world-legend>span,.world-seasons,.world-backlinks {display:flex;align-items:center}
+.world-panel button {justify-content:center;min-height:42px;padding:0 12px;gap:7px;font-size:.91rem;color:var(--sub);border-radius:14px;transition:background .15s ease,color .15s ease}
+.world-panel button:disabled {opacity:.45}
+.world-panel [data-map="expand"],.world-panel [data-map="close"] {color:var(--blue);padding-right:6px}
+.world-panel button:not(:disabled):hover {background:var(--hover);color:var(--ink)}
+.world-panel button svg,.world-actions a svg,.world-backlinks svg {width:18px;height:18px;flex:none}
+.world-header {justify-content:space-between;gap:10px;margin-bottom:15px}
+.layers,.world-seasons {border-radius:24px;background:var(--hover);padding:4px;gap:3px}
+.layers button,.world-seasons button {min-height:36px;padding-inline:21px;border-radius:22px}
+.world-panel button[aria-pressed=true],.world-panel button[aria-pressed=true]:hover {color:var(--onText);background:var(--on);box-shadow:0 2px 5px #1028401f}
+.world-content {display:grid;grid-template-columns:minmax(0,2.55fr) minmax(262px,1fr);gap:clamp(18px,1.9vw,32px)}
+.world-left {min-width:0}
+.world-stage {position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2;border-radius:15px;background:linear-gradient(145deg,#6e9fb9,#427798)}
+.world-canvas {display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:zoom-in}
+.world-canvas:focus-visible {outline:3px solid var(--blue);outline-offset:-4px;border-radius:inherit}
+.world-canvas.can-pan,.world-panel:modal .world-canvas {touch-action:none}
+.world-canvas.can-pan {cursor:grab}
+.world-canvas.can-pan:active {cursor:grabbing}
+.world-fail {position:absolute;inset:0;display:grid;place-content:center;padding:20px;color:white;background:#2b5475}
+.world-grid,.world-tropics {stroke:#fff;stroke-width:.68;opacity:.21;fill:none}
+.world-tropics {stroke-dasharray:5 5;opacity:.57;stroke-width:1}
+.world-names,.world-tiles {pointer-events:none}
+.world-layer [data-current] path {pointer-events:stroke;cursor:pointer}
+.world-layer [data-current]:hover {filter:brightness(1.2)}
+.world-names text {text-anchor:middle;dominant-baseline:central;font-weight:570;font-family:inherit}
+.world-names :is(.continent,.detail,.latitude,.warm-name,.cold-name) {fill:#213c40;paint-order:stroke;stroke:#f4faf0ad;stroke-width:3px;stroke-linejoin:round;letter-spacing:1px}
+.world-names .water-name {fill:#f3f9ff;letter-spacing:2px;paint-order:stroke;stroke:#305d7833;stroke-width:2.5px}
+.world-names .latitude {fill:#173c5e}
+.world-names .warm-name {fill:#8d3421;stroke:#fff7ee;letter-spacing:0}
+.world-names .cold-name {fill:#123b77;stroke:#f2f7ff;letter-spacing:0}
+.water-cold {stroke:var(--cold)}
+.water-warm {stroke:var(--warm)}
+.flow-cold {fill:var(--cold)}
+.flow-warm {fill:var(--warm)}
+.world-tag rect {fill:#152e43;stroke:#f2f7ff;stroke-width:.85}
+.world-tag text {fill:#fff}
+.world-pins g {cursor:pointer;outline:none}
+.pin-ring {fill:#2645614f;stroke:#15324755;stroke-width:1.1}
+.pin-core {fill:var(--site-dot);stroke:#fff;stroke-width:2.2;transition:fill .16s}
+.world-pins [aria-pressed=true] .pin-ring {fill:#ffebbf7a;stroke:#fff;stroke-width:1.2}
+.world-pins [aria-pressed=true] .pin-core,.world-pins g:hover .pin-core {fill:#cf562d}
+.world-pins g:focus-visible .pin-ring,.world-pins g:hover .pin-ring {stroke:#163e5a;stroke-width:2.6;fill:#fff}
+.world-pins g:focus-visible .pin-core {fill:#b94a2c}
+.world-controls {justify-content:space-between;margin-top:6px;gap:3px;color:var(--sub)}
+.world-controls button {padding-inline:10px;font-size:.87rem}
+.world-controls button[data-map=in],.world-controls button[data-map=out] {min-width:40px}
+.zoom-number {text-align:center;min-width:42px;font-size:.86rem;font-variant-numeric:tabular-nums}
+.world-legend {flex-wrap:wrap;justify-content:space-between;margin-top:3px;padding:10px 6px 0;border-top:1px solid var(--line);color:var(--sub);font-size:.81rem;gap:9px}
+.world-legend span {gap:8px}
+.terrain-key i {border-radius:6px;width:97px;height:9px;border:1px solid #566a7440;background:linear-gradient(90deg,#93b89d,#bec8a5,#d6bb90,#c19f85,#f4efe4)}
+.current-key i {width:23px;height:4px;border-radius:3px;background:var(--warm)}
+.current-key i+i {background:#3876bd;margin-left:8px}
+.world-seasons button {font-size:.83rem;padding-inline:13px;min-height:33px}
+.world-chooser {gap:7px}
+.world-chooser button {width:36px;padding:0;background:var(--hover);border-radius:13px}
+.world-chooser button:first-child svg {transform:rotate(180deg)}
+.world-chooser select {min-width:0;width:0;flex:1;min-height:42px;border-radius:13px;font-size:.99rem;font-weight:580;background-color:var(--hover);text-align:center}
+.world-study {min-width:0;display:flex;flex-direction:column}
+#world-reading {display:flex;flex-direction:column;flex:1}
+.world-coords {margin:11px 1px 0;justify-content:space-between;color:var(--sub);font-size:.81rem;font-variant-numeric:tabular-nums}
+.day-hours {font-variant-numeric:tabular-nums;color:var(--blue);margin-top:12px;font-size:.88rem;font-weight:550}
+.world-panel .switch-view {padding:0;color:var(--blue);align-self:flex-start;margin:-8px 0 6px;font-size:.87rem}
+.world-study h3 {font-size:1.1rem;line-height:1.5;margin:17px 0 9px}
+.world-study p {line-height:1.8;font-size:.94rem;color:var(--soft)}
+.world-study .world-tip {font-size:.88rem;margin:12px 0 16px;color:var(--sub)}
+.world-tip strong {font-weight:550;color:var(--blue);margin-right:8px}
+.world-actions {margin-top:auto;padding-top:11px;border-top:1px solid var(--line);gap:6px 13px;justify-content:space-between;flex-wrap:wrap}
+.world-actions button {min-height:40px;background:var(--hover);color:var(--blue);font-size:.875rem;flex-shrink:0}
+.world-actions a {min-height:40px;color:var(--blue);font-size:.88rem;gap:4px}
+.world-actions a:hover,.world-backlinks a:hover,.world-source a:hover {text-decoration:underline;text-underline-offset:4px}
+.world-source {color:var(--sub);font-size:.81rem;padding:0 5px}
+.world-source summary {margin-top:11px;padding:6px 0;width:fit-content}
+.world-source p {margin:4px 0 10px;line-height:1.8}
+.world-source a {color:var(--blue)}
+.geo-lessons {margin:30px 2px 16px}
+.world-backlinks {gap:6px 14px;flex-wrap:wrap;color:var(--sub);border:1px solid var(--line);background:var(--field);border-radius:16px;font-size:.92rem;padding:10px 15px}
+.world-backlinks .link {font-size:inherit}
+.world-backlinks svg {width:15px}
+@media(min-width:901px) {
+  .world-panel:modal .world-content {grid-template-columns:minmax(0,1fr) minmax(290px,23%)}
+  .world-panel:modal .world-study h3 {font-size:1.27rem}
+  .world-panel:modal .world-study p {font-size:1rem}
+}
+@media(max-width:900px) {
+  .world-content {grid-template-columns:minmax(0,1fr);gap:18px}
+  .world-chooser select {width:auto}
+  .world-study h3 {margin-top:12px}
+  .world-legend {padding-top:7px}
+  .world-study {border-top:1px solid var(--line);padding-top:16px}
+}
+@media(max-width:700px) {
+  #world {margin-inline:-10px}
+  .world-panel,.world-panel:modal {padding:11px;border-radius:18px}
+  .world-header {margin-bottom:11px;gap:0}
+  .layers button {font-size:.86rem;padding-inline:13px;min-height:35px}
+  .world-panel [data-map=expand],.world-panel [data-map=close] {padding-inline:5px;font-size:.83rem;gap:4px}
+  .world-controls button {font-size:.83rem;padding-inline:7px}
+  .world-legend,.world-source {font-size:.765rem}
+  .terrain-key i {width:64px}
+  .world-legend {padding-inline:2px;row-gap:6px}
+  .world-seasons {width:100%}
+  .world-seasons button {flex:1;padding-inline:5px;font-size:.8rem}
+  .world-content {gap:13px}
+  .world-chooser button {width:42px}
+  .world-coords {margin-top:8px}
+  .world-study h3 {font-size:1.03rem}
+  .world-stage {border-radius:12px}
+  .world-panel:modal .world-header {margin-bottom:7px}
+  .world-header button svg {width:16px;height:16px}
+  .world-legend span {gap:5px}
+  .world-panel:modal {width:98vw;padding:10px}
+  .world-panel:modal .world-stage:has(.close-view) {aspect-ratio:1.12}
+  .geo-lessons {margin:23px 2px 12px;font-size:1.04rem}
+}
+@media(max-width:370px){
+  .layers button {padding-inline:10px}
+  .world-controls button {gap:4px;padding-inline:5px}
+  .world-controls button[data-map=in],.world-controls button[data-map=out] {padding:0;min-width:33px}
+  .world-panel [data-map=expand] {font-size:0}
+  .world-legend span {font-size:.73rem}
+}
+@media(prefers-reduced-motion:reduce){.world-panel button,.pin-core {transition:none}}

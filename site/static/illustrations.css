@@ -1,0 +1,109 @@
+/* Illustrated course shelf */
+.library .lesson {padding:0;overflow:hidden;align-items:stretch;background:var(--field);border-radius:19px}
+.lesson-copy {padding:17px 21px 15px;flex:1;display:flex;flex-direction:column}
+.lesson-copy h3 {margin:6px 0 16px;font-size:1.16rem}
+.lesson-copy .bar {gap:6px;font-size:.86rem}
+.lesson-copy .bar svg {width:17px}
+.diagram {display:block;width:100%;height:auto;aspect-ratio:2;overflow:hidden;letter-spacing:normal}
+.diagram text {font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",Arial,sans-serif}
+.thumb {overflow:hidden;position:relative;isolation:isolate}
+.thumb .diagram {transition:transform .32s ease}
+@media(hover:hover) {
+  .lesson:hover .diagram {transform:scale(1.025)}
+  .illustration:hover>span {background:#17354eda}
+  .story .story-actions a:hover,.atlas-settings button:hover,.atlas-credits a:hover,.map-link:hover {text-decoration:underline;text-underline-offset:4px}
+}
+[data-theme=dark] .diagram:not(.painting) {filter:brightness(.91) saturate(.94)}
+.library .lesson .fine:first-child {color:var(--blue)}
+.library .stories {gap:24px}
+.library .story {padding:24px}
+.teaching-art {width:100%;min-width:0;margin:24px 0}
+.story .teaching-art {margin:4px 0 16px}
+.illustration {display:block;width:100%;cursor:zoom-in;position:relative;border-radius:16px;overflow:hidden}
+.illustration>span {position:absolute;right:10px;bottom:10px;display:grid;place-content:center;
+  color:#fff;background:#152f479c;backdrop-filter:blur(12px);border:1px solid #ffffff5e;
+  width:34px;height:34px;border-radius:50%;transition:background .22s}
+.illustration>span svg {width:18px;height:18px}
+.teaching-art figcaption {font-size:.96rem;line-height:1.8;margin-top:12px;color:var(--sub)}
+.story .teaching-art figcaption {font-size:.8125rem;margin:7px 0 0;color:var(--hint)}
+.story .story-actions {display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;justify-content:space-between;width:100%;margin-top:auto}
+.story-actions .save {margin:0}
+.map-link {font-size:.925rem;display:inline-flex;align-items:center;min-height:42px;gap:6px}
+.story .map-link {font-size:.86rem}
+#explain>.map-link {padding:6px 15px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+body:has(.viewer[open],.atlas-modal:modal) {overflow:hidden}
+.viewer,.atlas-modal {width:min(1050px,96vw);padding:20px;margin:auto;max-height:94svh;overscroll-behavior:contain}
+.viewer .bar,.atlas-modal .bar {gap:8px;margin-bottom:14px}
+.viewer .bar h2 {font-size:1.15rem}
+.viewer .bar>div {white-space:nowrap}
+.viewer button,.atlas-modal button {min-height:44px;padding:8px 12px;background:var(--hover);border-radius:16px;color:var(--blue)}
+.viewer button+button {margin-left:8px}
+.viewer p {margin:13px 0 0;font-size:1rem;line-height:1.7}
+.art-scroll {max-height:65svh;overflow:auto;overscroll-behavior:contain;border-radius:15px;cursor:zoom-in}
+.art-scroll.large {cursor:zoom-out}
+.art-scroll.large .diagram {width:190%;min-width:680px}
+/* Jiangshan Atlas is only instantiated in History. */
+#atlas {margin:24px 0 28px;border-radius:20px;background:var(--field);border:1px solid var(--line);padding:20px;scroll-margin-top:16px}
+.atlas-head,.atlas-settings,.atlas-credits {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.atlas-head,.atlas-credits {justify-content:space-between}
+.atlas-head {margin-bottom:16px}
+.atlas-settings select {font-size:.9375rem;min-height:44px;background-color:var(--hover)}
+.atlas-settings button {font-size:.9rem;min-height:44px;color:var(--blue)}
+.atlas-stage {display:grid;grid-template-columns:minmax(0,1fr) minmax(208px,26%);gap:22px}
+#map-seat {min-width:0;overflow:hidden;border-radius:15px}
+.atlas-frame {border:0;display:block;width:100%;height:clamp(392px,34vw,490px);border-radius:15px;background:#dad4c3}
+#atlas-guide {display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-width:0}
+#atlas-guide p {margin:10px 0 20px;line-height:1.8}
+#atlas-guide>a {display:flex;align-items:center;gap:11px;min-height:48px;padding:9px 0;border-top:1px solid var(--line);font-size:.9375rem}
+#atlas-guide a:hover {color:var(--blue)}
+#atlas-guide small {flex-shrink:0;font-size:.83rem}
+#atlas-guide .origin-atlas {margin-top:9px;font-size:.875rem;border-top:0}
+.atlas-credits {font-size:.8125rem;margin-top:10px;color:var(--sub);gap:3px 12px}
+.atlas-credits>div {display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.atlas-credits button {min-height:36px;font-size:inherit;color:inherit}
+.atlas-credits button:hover {color:var(--blue)}
+#map-loading {position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);white-space:nowrap;padding:9px 14px;color:#4d473b;background:#fffdf3ed;border-radius:18px;font-size:.875rem;pointer-events:none}
+.atlas-modal {width:min(96vw,1480px)}
+.atlas-modal:not(:modal) {position:relative;inset:auto;min-width:0;width:100%;max-width:none;max-height:none;padding:0;margin:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+.atlas-modal:not(:modal) .bar {display:none}
+.atlas-modal:modal .atlas-frame {height:76svh}
+@media(max-width:900px) {
+  .atlas-stage {grid-template-columns:1fr;gap:16px}
+  #atlas-guide {display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  #atlas-guide p,#atlas-guide .fine,#atlas-guide .origin-atlas {grid-column:1/-1}
+  #atlas-guide p {margin-bottom:10px}
+  #atlas-guide .origin-atlas {margin:0}
+}
+@media(max-width:700px) {
+  .viewer,.atlas-modal {padding:12px}
+  .viewer .bar h2 {font-size:1rem}
+  .viewer .bar {margin-bottom:10px}
+  .viewer .bar button {padding:6px 10px}
+  .viewer p {font-size:.95rem}
+  .lesson-copy {padding:14px 17px}
+  .lesson-copy h3 {margin-bottom:10px}
+  .library .story {padding:17px}
+  .library .stories {gap:15px}
+  .library .lessons {gap:16px}
+  .illustration {border-radius:12px}
+  .illustration>span {width:30px;height:30px;right:5px;bottom:5px}
+  .teaching-art {margin:18px 0}
+  .teaching-art figcaption {margin-top:10px}
+  #atlas {padding:14px;margin:16px -10px 22px}
+  .atlas-head {gap:10px;margin-bottom:12px}
+  .atlas-head h2 {font-size:1.15rem}
+  .atlas-settings {flex:1 1 100%;gap:9px;justify-content:space-between}
+  .atlas-settings select {flex:1;max-width:calc(100% - 74px);font-size:.875rem}
+  .atlas-credits {gap:4px;margin-top:6px}
+  .atlas-credits a {min-height:32px;display:flex;align-items:center}
+  .atlas-frame {height:clamp(325px,49svh,448px)}
+  #atlas-guide {display:flex}
+  #atlas-guide a {font-size:.9rem}
+}
+@media(max-width:380px) {
+  .library .story {padding:13px}
+  .library .lesson .bar {font-size:.8125rem}
+  .atlas-credits {font-size:.75rem}
+  #atlas {padding:12px}
+}
+@media(prefers-reduced-motion:reduce) {.thumb .diagram {transition:none}}

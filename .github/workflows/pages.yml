@@ -1,0 +1,52 @@
+name: Publish Bren
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Shanghai time, after the 07:00 edition and again if upstream was late.
+    - cron: '11 23,1 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bren-pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Refresh the public news edition
+        run: |
+          if node .github/news.mjs site; then
+            echo "Public edition refreshed."
+          elif [ "$GITHUB_EVENT_NAME" = push ] && test -s site/data/latest.json; then
+            echo "::warning::Using the bundled issue for this release."
+          else
+            exit 1
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish website
+        id: publish
+        uses: actions/deploy-pages@v4

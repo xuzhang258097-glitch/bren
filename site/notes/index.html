@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#243a49">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bren">
+  <link rel="manifest" href="/bren/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/bren/assets/bren-icon-180-v1.png">
+  <title>知识管理 · Bren</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke%3D%22%2350788d%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cpath%20d%3D%22m8%203%204%208%205-5%205%2015H2L8%203z%22%2F%3E%3Cpath%20d%3D%22M4.14%2015.08c2.62-1.57%205.24-1.43%207.86.42%202.74%201.94%205.49%202%208.23.19%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="preload" href="/bren/assets/bren-lake-v1.jpg" as="image" media="not all and (max-aspect-ratio: 4/5)" fetchpriority="high">
+  <link rel="preload" href="/bren/assets/bren-lake-phone-v1.webp" as="image" media="(max-aspect-ratio: 4/5)" fetchpriority="high">
+  <link rel="preload" href="/bren/assets/inter-latin-v18.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/bren/static/style.css">
+  
+  <script src="/bren/static/theme.js"></script>
+  <script type="module" src="/bren/static/app.js"></script>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="/bren/" aria-label="Bren 首页"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19"/></svg>Bren</a>
+    <div class="utilities">
+      <time id="date"></time>
+      <div class="tools">
+        <button id="search" class="icon" aria-label="全站搜索" title="全站搜索  ⌘ / Ctrl + K"></button>
+        <button id="theme" class="icon" aria-label="切换外观" aria-expanded="false" aria-controls="appearances"></button>
+        <a id="home" href="/bren/">首页</a>
+      </div>
+    </div>
+  </header>
+  <main id="app" class="shell"></main>
+  <dialog id="finder" class="surface" aria-label="全站搜索">
+    <form method="dialog" class="bar"><input id="query" type="search" autocomplete="off" placeholder="搜索新闻、知识点、故事和笔记" aria-label="关键词"><button>关闭</button></form>
+    <section id="results" aria-live="polite"></section>
+  </dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <noscript>请启用 JavaScript 阅读 Bren 并管理个人笔记。</noscript>
+</body>
+</html>
