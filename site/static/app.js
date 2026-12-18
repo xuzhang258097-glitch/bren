@@ -45,6 +45,10 @@ if (clock) {
     '<label class="clock-option">首页时钟<input id="show-clock" type="checkbox"></label>');
   const toggle=$("#show-clock");
   addInstallChoice($("#appearances"),()=>showModes(false));
+  const widget = document.createElement("button");
+  widget.textContent = "桌面小组件";
+  widget.onclick = () => location.assign("/bren/widget/");
+  $("#appearances").append(widget);
   toggle.checked=!clock.hidden;
   toggle.onchange=()=>{
     clock.hidden=!toggle.checked;

@@ -1,0 +1,11 @@
+{
+  "name": "Bren",
+  "icon": "pawprint.fill",
+  "color": "#2773BC",
+  "version": "1.0.0",
+  "description": "和小猫一起打卡，点小猫进入每日一练。请添加中号桌面小组件。",
+  "entry": "index.tsx",
+  "runInApp": true,
+  "permissions": [],
+  "intentInputTypes": []
+}
