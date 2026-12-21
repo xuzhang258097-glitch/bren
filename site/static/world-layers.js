@@ -7,14 +7,14 @@ const rad=Math.PI/180;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 
 // Equirectangular projection. Use the same transform for the base, teaching overlays and pins.
-export function limitCamera(x,y,k,ratio=1){
-  k=clamp(k,1,8);
+export function limitCamera(x,y,k,ratio=1,max=8){
+  k=clamp(k,1,max);
   const edge=.5/k,vertical=Math.min(.5,ratio*edge);
   return {x:clamp(x,edge,1-edge),y:clamp(y,vertical,1-vertical),k};
 }
-export function zoomAround(camera,scale,u,v,ratio=1){
-  const k=clamp(scale,1,8),diff=1/camera.k-1/k;
-  return limitCamera(camera.x+(u-.5)*diff,camera.y+(v-.5)*diff*ratio,k,ratio);
+export function zoomAround(camera,scale,u,v,ratio=1,max=8){
+  const k=clamp(scale,1,max),diff=1/camera.k-1/k;
+  return limitCamera(camera.x+(u-.5)*diff,camera.y+(v-.5)*diff*ratio,k,ratio,max);
 }
 export function daylight(lat,declination){
   const cosine=-Math.tan(lat*rad)*Math.tan(declination*rad);

@@ -134,7 +134,7 @@ export async function libraryView() {
       <div class="subject-row">${tabs("subjects",subjects,current)}
       ${latest&&!mode?`<a class="link resume-lesson" href="${link(latest)}">继续学习 · ${latest.title}</a>`:""}</div>
       <div class="bar"><h2>${current==="geography"?"世界地图":levels[current]||sections[current]}</h2><span class="fine">${mode?active.length+" 节":"已学 "+learned+" / "+active.length}</span></div>
-      ${current==="history"?`<div class="timeline">${timeline.map(([era,id,topic])=>`<a href="/bren/library/?lesson=history-${id}">${era}<small>${topic}</small></a>`).join("")}<a class="stories-jump" href="#stories">每日故事<small>今日 10 则</small></a></div><section id="atlas" aria-label="江山时序历史地图"></section>`:""}
+      ${current==="history"?`<section id="atlas" aria-label="江山时序历史地图"></section><div class="timeline">${timeline.map(([era,id,topic])=>`<a href="/bren/library/?lesson=history-${id}">${era}<small>${topic}</small></a>`).join("")}<a class="stories-jump" href="#stories">每日故事<small>今日 10 则</small></a></div>`:""}
       ${current==="geography"?'<section id="world" aria-label="世界地图"></section><h2 class="geo-lessons">地理课程</h2>':""}
       <div class="lessons">${active.map(l=>card(l,mode)).join("")}</div>
       ${mode&&!active.length?`<p class="empty">${mode==="wrong"?"暂时没有错题。答错的题会自动收录，重练答对后移出。":"今天没有待复习的课程。学完后会按 1、3、7、14、30 天的间隔安排复习。"}</p>`:""}
@@ -150,7 +150,7 @@ export async function libraryView() {
     };
     if(current==="geography")releaseMap=mountWorld();
     if(current==="history") {
-      mountAtlas(new URLSearchParams(location.search).get("atlas"));
+      releaseMap=mountAtlas(new URLSearchParams(location.search).get("atlas"));
       const seen=read(seenKey,{});
       const entries=dailyStories(date,seen);
       $("#stories").innerHTML=`<div class="bar"><h2>每日历史故事</h2><span class="fine">${date} · 10 则</span></div><div class="stories">${entries.map(s=>storyCard(s,true)).join("")}</div>`;

@@ -1,6 +1,6 @@
 import {limitCamera,zoomAround,projected,labels,details,climateLines,graticule,overlay,currents} from "./world-layers.js";
 
-const home=()=>limitCamera(.5,.5,1);
+import {esc} from "./common.js";
 const coords=p=>projected(p.lon,p.lat);
 const detail="/bren/assets/bren-relief-v1.jpg",preview="/bren/assets/bren-relief-phone-v1.webp";
 const compactMap=globalThis.matchMedia?.("(max-width: 900px)").matches || globalThis.navigator?.connection?.saveData;
@@ -11,10 +11,15 @@ export const worldGraphic=`<svg class="world-canvas" tabindex="0" role="group" a
   </g>
   <g class="world-names" aria-hidden="true"></g><g class="world-pins"></g>
 </svg>`;
-export function mapController(panel,onPick){
+export function mapController(panel,onPick,historical=false){
+  const max=historical?28:16;
+  const limit=(x,y,k,ratio)=>limitCamera(x,y,k,ratio,max);
+  const zoom=(camera,scale,u,v,ratio)=>zoomAround(camera,scale,u,v,ratio,max);
+  let overview={x:.5,y:.5,k:1};
+  const home=()=>({...overview});
   const find=selector=>panel.querySelector(selector);
   const svg=find(".world-canvas"),tiles=find(".world-tiles"),names=find(".world-names"),pins=find(".world-pins");
-  const pointers=new Map();
+  const pointers=new Map(),layerGroup=find(".world-layer");
   const relief=find("image");
   let upgrading=false,retryAt=0;
   function sharpen(){
@@ -26,7 +31,7 @@ export function mapController(panel,onPick){
     hd.src=detail;
   }
   let camera=home(),places=[],active,mode,frame=0,shifted=false,gesture;
-  let ratio=1;
+  let ratio=1,regions=false;
   const xy=([u,v],w,h)=>[(.5+(u-camera.x)*camera.k)*w,h/2+(v-camera.y)*camera.k*w/2];
   function draw(){
     frame=0;
@@ -34,7 +39,7 @@ export function mapController(panel,onPick){
     const {width:w,height:h}=svg.getBoundingClientRect();
     if(!w||!active)return;
     ratio=2*h/w;
-    camera=limitCamera(camera.x,camera.y,camera.k,ratio);
+    camera=limit(camera.x,camera.y,camera.k,ratio);
     const [dx,dy]=xy([0,0],w,h), k=camera.k,compact=w<530;
     if(k>=2)sharpen();
     svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
@@ -50,11 +55,11 @@ export function mapController(panel,onPick){
     const [a,b]=xy(coords(active),w,h);
     const badgeWidth=active.name.length*(compact?12:13)+22;
     const bx=Math.max(badgeWidth/2+4,Math.min(w-badgeWidth/2-4,a));
-    const above=b>45,by=(above||b+45>h)?b-31:b+31;
-    const showBadge=a>=0&&a<=w&&b>=0&&b<=h;
+    const above=b>45,by=historical?b:(above||b+45>h)?b-31:b+31;
+    const showBadge=!active.cities&&a>=0&&a<=w&&b>=0&&b<=h;
     if(showBadge)reserve(bx,by,badgeWidth+4,28,true);
     // Prefer the selected site in a dense cluster. The menu always exposes every site.
-    for(const p of [active,...places.filter(place=>place!==active)]) {
+    if(!regions)for(const p of [active,...places.filter(place=>place!==active)]) {
       const [u,v]=xy(coords(p),w,h);
       if(u<2||v<2||u>w-2||v>h-2)continue;
       const gap=compact?25:23;
@@ -69,30 +74,55 @@ export function mapController(panel,onPick){
     let text="";
     function label([name,lon,lat],kind) {
       const [u,v]=xy(projected(lon,lat),w,h);
-      const size=kind==="continent"?(compact?11:14):compact?10:12;
+      const size=kind==="realm"?(compact?12:14):kind==="continent"?(compact?11:14):compact?10:12;
       const width=(size+1.5)*name.length;
       if(u<width/2+4||u>w-width/2-4||v<size||v>h-size||!reserve(u,v,width+6,size+6))return;
-      text+=`<text x="${u}" y="${v}" class="${kind}" font-size="${size}">${name}</text>`;
+      text+=`<text x="${u}" y="${v}" class="${kind}" font-size="${size}">${esc(name)}</text>`;
     }
     if(mode==="currents")currents.forEach(([name,warm,,,,,anchor])=>label([name,...anchor],warm?"warm-name":"cold-name"));
     if(mode==="sun"){
       ["北极圈","北回归线","赤道","南回归线","南极圈"].forEach((s,i)=>label([s,-147,climateLines[i]],"latitude"));
       label(["直射点",0,Number(svg.dataset.declination)-12],"latitude");
     }
-    if(k>1.55)details.forEach(t=>label(t,"detail"));
-    if(mode==="terrain"||k>=1.5)labels.forEach((t,i)=>label(t,i<7?"continent":"water-name"));
+    if(active.cities){
+      const size=compact?11:13;
+      // Reserve a small dot at the actual city, and try labels on either side.
+      for(const p of active.cities){
+        const [x,y]=xy(coords(p),w,h);
+        if(x<5||x>w-5||y<8||y>h-8)continue;
+        const width=(size+1)*p.name.length;
+        const directions=[[1,0],[-1,0],[0,-1],[0,1]];
+        for(const [sx,sy] of directions){
+          const u=x+sx*(width/2+6),v=y+sy*(size+2);
+          if(u<width/2+2||u>w-width/2-2||v<9||v>h-9)continue;
+          if(!reserve((x+u+sx*width/2)/2,(y+v)/2,width+10,size+6+Math.abs(v-y)))continue;
+          text+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#853d1b" stroke="#fff8e5" stroke-width="1.4"/>
+            <text class="realm" x="${u}" y="${v}" font-size="${size}">${esc(p.name)}</text>`;
+          break;
+        }
+      }
+    }else if(regions){
+      for(const p of places){
+        if(p===active)continue;
+        if(!historical && (p.stats.land?.[0]||5000)*k*k < (compact?3800000:1350000))continue;
+        label([p.name,p.lon,p.lat],historical?"realm":"country-name");
+      }
+      if(showBadge&&!historical)text+=`<circle cx="${a}" cy="${b}" r="4.5" fill="#173e50" stroke="white" stroke-width="1.7"/>`;
+    }
+    if(!regions&&k>1.55)details.forEach(t=>label(t,"detail"));
+    if(mode==="terrain"||(!regions&&k>=1.5))labels.forEach((t,i)=>label(t,i<7?"continent":"water-name"));
     if(showBadge)text+=`<g class="world-tag" transform="translate(${bx} ${by})">
       <rect x="${-badgeWidth/2}" y="-12.5" rx="12.5" width="${badgeWidth}" height="25"/>
-      <text y=".5" font-size="${compact?12:13}">${active.name}</text></g>`;
+      <text y=".5" font-size="${compact?12:13}">${esc(active.name)}</text></g>`;
     names.innerHTML=text;
-    find('[data-map="in"]').disabled=k>=8;
+    find('[data-map="in"]').disabled=k>=max;
     find('[data-map="out"]').disabled=k<=1;
-    find('[data-map="home"]').disabled=k<=1;
+    find('[data-map="home"]').disabled=!historical&&k<=1;
     find(".zoom-number").textContent=Number(k.toFixed(1))+"×";
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
-  function set(scale,u=.5,v=.5){camera=zoomAround(camera,scale,u,v,ratio);schedule()}
-  function center(scale=3){camera=limitCamera(...coords(active),scale,ratio);schedule()}
+  function set(scale,u=.5,v=.5){camera=zoom(camera,scale,u,v,ratio);schedule()}
+  function center(scale=3){if(active){camera=limit(...coords(active),scale,ratio);schedule()}}
   function action(name){
     if(name==="home"){camera=home();schedule()}
     if(name==="locate")center(Math.max(3,camera.k));
@@ -109,7 +139,7 @@ export function mapController(panel,onPick){
     }
     const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(delta){
-      camera=limitCamera(camera.x+delta[0]*.12/camera.k,camera.y+delta[1]*.18*ratio/camera.k,camera.k,ratio);
+      camera=limit(camera.x+delta[0]*.12/camera.k,camera.y+delta[1]*.18*ratio/camera.k,camera.k,ratio);
       schedule();
     }else if(["=","+","-","Home"].includes(e.key))action(e.key==="Home"?"home":e.key==="-"?"out":"in");
     else return;
@@ -124,7 +154,7 @@ export function mapController(panel,onPick){
     e.preventDefault();set(camera.k*Math.exp(-e.deltaY*.002),...local(e));
   },{passive:false});
   svg.ondblclick=e=>{
-    if(!e.target.closest("[data-pin],[data-current]"))set(camera.k>=7?1:camera.k*2,...local(e));
+    if(!e.target.closest("[data-pin],[data-current]"))camera.k>=max*.9?action("home"):set(camera.k*2,...local(e));
   };
   function measure(){
     const [first,second=first]=pointers.values();
@@ -146,8 +176,8 @@ export function mapController(panel,onPick){
     if(!shifted&&Math.hypot(gesture.u-u,(gesture.v-v)/2)*svg.clientWidth<5)return;
     shifted=true;
     const scale=gesture.distance?old.k*distance/gesture.distance:old.k;
-    const fixed=zoomAround(old,scale,gesture.u,gesture.v,ratio);
-    camera=limitCamera(fixed.x+(gesture.u-u)/fixed.k,fixed.y+(gesture.v-v)*ratio/fixed.k,fixed.k,ratio);
+    const fixed=zoom(old,scale,gesture.u,gesture.v,ratio);
+    camera=limit(fixed.x+(gesture.u-u)/fixed.k,fixed.y+(gesture.v-v)*ratio/fixed.k,fixed.k,ratio);
     schedule();
   };
   svg.onpointerup=svg.onpointercancel=e=>{
@@ -155,8 +185,8 @@ export function mapController(panel,onPick){
     if(pointers.size)gesture={...measure(),camera};
   };
   svg.onclick=e=>{
-    const pin=e.target.closest("[data-pin],[data-current]");
-    if(pin&&(!shifted||!e.detail))onPick(pin.dataset.pin||pin.dataset.current,false);
+    const pin=e.target.closest("[data-pin],[data-current],[data-region]");
+    if(pin&&(!shifted||!e.detail))onPick(pin.dataset.pin||pin.dataset.current||pin.dataset.region,false);
   };
   const resize=new ResizeObserver(schedule);
   resize.observe(svg);
@@ -165,14 +195,28 @@ export function mapController(panel,onPick){
     else find(".world-fail").hidden=false;
   };
   relief.onload=()=>{find(".world-fail").hidden=true;};
-  function render(place,available,layer,season,tilt,keep=false){
+  function render(place,available,layer,season,tilt,keep=false,paint){
     active=place;places=available;mode=layer;
     svg.dataset.declination=tilt;
-    find(".world-layer").innerHTML=overlay(mode,season);
-    pins.innerHTML=[...places.filter(p=>p!==active),active].map(p=>`<g role="button" tabindex="0" aria-label="${p.name}" aria-pressed="${p===active}" data-pin="${p.key}">
+    regions=Boolean(paint);
+    svg.classList.toggle("region-view",regions);
+    if(regions){
+      paint(layerGroup);
+      pins.replaceChildren();
+      if(historical){
+        const [lon,lat,k]=place.view;
+        const [x,y]=projected(lon,lat);
+        overview={x,y,k};
+        if(!keep)camera=home();
+      }
+    }else{
+      layerGroup.innerHTML=overlay(mode,season);
+      delete layerGroup.dataset.layer;
+    }
+    if(!regions)pins.innerHTML=[...places.filter(p=>p!==active),active].map(p=>`<g role="button" tabindex="0" aria-label="${p.name}" aria-pressed="${p===active}" data-pin="${p.key}">
       <title>${p.name}</title><circle r="14" fill="transparent"/><circle class="pin-ring" r="${p===active?11:6}"/>
       <circle class="pin-core" r="${p===active?6.4:4.6}"/></g>`).join("");
-    if(!keep&&camera.k>1)center(camera.k);
+    if(!historical&&!keep&&camera.k>1)center(camera.k);
     draw();
   }
   return {action,render,dispose:()=>{resize.disconnect();cancelAnimationFrame(frame)}};

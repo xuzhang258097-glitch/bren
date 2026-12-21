@@ -15,11 +15,11 @@ const glyph={
   locate:"M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   expand:"M4 9V4h5M15 4h5v5m0 6v5h-5M9 20H4v-5",close:"m6 6 12 12M6 18 18 6"
 };
-const controls=(name,label,word="")=>`<button type="button" data-map="${name}" title="${label}" aria-label="${label}">
+export const controls=(name,label,word="")=>`<button type="button" data-map="${name}" title="${label}" aria-label="${label}">
   <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${glyph[name]}"/></svg>${word}</button>`;
 const view=`<dialog open class="surface world-panel" aria-label="世界地理互动地图">
   <div class="world-header">
-    <div class="layers" role="group" aria-label="地图图层">${Object.entries(layers).map(([key,name])=>`<button data-layer="${key}">${name}</button>`).join("")}</div>
+    <div class="layers" role="group" aria-label="地图图层">${Object.entries({countries:"国家",...layers}).map(([key,name])=>`<button data-layer="${key}">${name}</button>`).join("")}</div>
     ${controls("expand","放大地图","放大地图")}${controls("close","关闭大图","关闭")}
   </div>
   <div class="world-content">
@@ -40,7 +40,9 @@ const view=`<dialog open class="surface world-panel" aria-label="世界地理互
     </aside>
   </div>
   <details class="world-source"><summary>地图操作与数据来源</summary>
-    <p>点选地图上的圆点，或从地点菜单中选择。相邻地点会在放大后分开显示。可双击缩放、双指缩放、按住 Ctrl 或 ⌘ 滚动，放大后可拖动。聚焦地图后可用加减键、方向键和 Home 键。</p>
+    <p>在国家图层点选区域，其他图层点选圆点。也可以使用地点菜单，或在全站搜索中输入国家名称。相邻地点会在放大后分开显示。可双击缩放、双指缩放、按住 Ctrl 或 ⌘ 滚动，放大后可拖动。聚焦地图后可用加减键、方向键和 Home 键。</p>
+    <p>国家与地区的轮廓、参考点及标有“估”的人口数据来自 <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/" target="_blank" rel="noopener noreferrer">Natural Earth 1∶5000 万</a>。轮廓经过简化，仅作地理学习示意。温度带按标注点的纬度判断。</p>
+    <p>统计来自 <a href="https://databank.worldbank.org/source/world-development-indicators" target="_blank" rel="noopener noreferrer">世界银行世界发展指标</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> 整理。取 2022 至 2024 年各项最近可用值并四舍五入，缺项留空。GDP 按当年美元计，行业占比按增加值占 GDP 比重计算。</p>
     <p>等距圆柱投影，高纬地区面积有拉伸。位置为区域学习参考点。地形和水深为概略设色，适合观察大范围地貌。数据来自
     <a href="https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/" target="_blank" rel="noopener noreferrer">Natural Earth</a> 和
     <a href="https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO5/TOPO/ETOPO5/ETOPO5.txt" target="_blank" rel="noopener noreferrer">NOAA ETOPO5</a>。</p>
@@ -49,26 +51,39 @@ const view=`<dialog open class="surface world-panel" aria-label="世界地理互
     <a href="https://science.nasa.gov/earth/facts/" target="_blank" rel="noopener noreferrer">NASA 地球资料</a>。</p>
   </details></dialog>`;
 
+export const countryLink=key=>"/bren/library/?subject=geography&layer=countries&country="+key+"#world";
 export function mountWorld(){
   const container=$("#world");
   container.innerHTML=view;
   const panel=container.querySelector(".world-panel"),selector=$("#world-site"),legend=container.querySelector(".world-legend");
   const params=new URLSearchParams(location.search);
   let place=sites.find(p=>p.key===params.get("place"))||sites[0];
-  let mode=params.get("layer")==="terrain"?"terrain":place.layer;
+  const requested=params.get("layer");
+  let mode=Object.hasOwn(layers,requested)?requested:params.has("place")?place.layer:"countries";
+  let country,guide;
   let season=solarTerms.indexOf(params.get("season"));
   if(season<0)season=0;
   let options=[];
   const controller=mapController(panel,(key,keyboard)=>{
-    choose(options.find(p=>p.key===key),true);url();
+    const item=options.find(p=>p.key===key);
+    if(!item)return;
+    choose(item,true);url();
     if(keyboard)panel.querySelector('[data-pin="'+place.key+'"]').focus({preventScroll:true});
   });
   function url(){
-    history.replaceState(null,"",worldLink(place,mode,solarTerms[season]));
+    if(mode==="countries"&&!country)return;
+    history.replaceState(null,"",mode==="countries"?countryLink(country.key):worldLink(place,mode,solarTerms[season]));
   }
   function choose(p,keep=false){
-    place=p;
+    if(!p)return;
     selector.value=p.key;
+    if(mode==="countries"){
+      country=p;
+      $("#world-reading").innerHTML=guide.description(p);
+      guide.renderCountry(controller,p,keep);
+      return;
+    }
+    place=p;
     const course=lessons.find(l=>l.id===p.course);
     $("#world-reading").innerHTML=`<div class="world-coords"><span>${p.region} · ${coordinate(p)}</span><span>${options.indexOf(p)+1} / ${options.length}</span></div>
       ${mode==="sun"?`<div class="day-hours">${seasons[season][0]}　${lightText(p.lat,season)}</div>`:""}
@@ -80,16 +95,33 @@ export function mountWorld(){
     controller.render(p,options,mode,season,seasons[season][1],keep);
   }
   function updateLayer(){
-    options=byLayer(mode);
+    if(mode==="countries"&&!guide){
+      selector.disabled=true;
+      $("#world-reading").textContent="正在载入国家地图…";
+      import("./country-guide.js").then(module=>{
+        guide=module;
+        if(panel.isConnected&&mode==="countries"){updateLayer();if(location.hash==="#world")url()}
+      }).catch(()=>{
+        if(!panel.isConnected||mode!=="countries")return;
+        mode="terrain";updateLayer();
+        legend.textContent="国家地图暂时无法载入，可切换图层重试。";
+      });
+      return;
+    }
+    const national=mode==="countries";
+    selector.disabled=false;
+    selector.setAttribute("aria-label",national?"选择国家或地区":"选择学习地点");
+    options=national?guide.options:byLayer(mode);
+    if(national&&!country)country=options.find(p=>p.key===params.get("country"))||options.find(p=>p.key==="CHN");
     for(const b of panel.querySelectorAll("[data-layer]"))b.setAttribute("aria-pressed",b.dataset.layer===mode);
     selector.innerHTML=[...new Set(options.map(p=>p.region))].map(region=>
-      `<optgroup label="${region}">${options.filter(p=>p.region===region).map(p=>`<option value="${p.key}">${p.name}</option>`).join("")}</optgroup>`).join("");
-    legend.innerHTML=mode==="terrain"?
+      `<optgroup label="${region}">${options.filter(p=>p.region===region).map(p=>`<option value="${p.key}">${esc(p.name)}</option>`).join("")}</optgroup>`).join("");
+    legend.innerHTML=national?`<span>点选国家或地区，查看自然、人文与经济</span><span>共 ${options.length} 个区域</span>`:mode==="terrain"?
       `<span class="terrain-key">低地<i></i>高山</span><span>点选地图或切换地点</span>`:
       mode==="currents"?`<span class="current-key"><i></i>暖流<i></i>寒流</span><span>表层洋流示意</span>`:
       `<div class="world-seasons" role="group" aria-label="节气">${seasons.map(([name],i)=>`<button type="button" data-season="${i}" aria-pressed="${i===season}">${name}</button>`).join("")}</div>
       <span>深色为夜 · 黄点为太阳直射点 · 0° 经线正午</span>`;
-    choose(options.includes(place)?place:options[0]);
+    choose(national?country:options.includes(place)?place:options[0]);
   }
   selector.onchange=()=>{choose(options.find(p=>p.key===selector.value));url()};
   const expand=panel.querySelector('[data-map="expand"]');
@@ -109,7 +141,7 @@ export function mountWorld(){
     }
     const op=btn.dataset.map;
     if(op==="prev"||op==="next"){
-      choose(options[(options.indexOf(place)+(op==="next"?1:-1)+options.length)%options.length]);
+      choose(options[(options.indexOf(mode==="countries"?country:place)+(op==="next"?1:-1)+options.length)%options.length]);
       url();return;
     }
     if(op==="expand"){

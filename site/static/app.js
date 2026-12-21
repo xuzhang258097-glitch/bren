@@ -99,6 +99,8 @@ async function search() {
       lessons.map(l => [subjects[l.subject],l.title,[l.topic,l.text,l.example,l.question,l.reason].join(" "),"/bren/library/?lesson="+l.id]))),
     add("历史",import("./stories.js").then(({stories}) => stories.map(s => [s.era,s.title,s.text,"/bren/library/?story="+s.id]))),
     add("江山时序",import("./jiangshan.js").then(({atlasSearch})=>atlasSearch())),
+    add("国家与地区",Promise.all([import("./countries.js"),import("./world.js")]).then(([{countries},{countryLink}])=>
+      countries.map(p=>["世界地图 · "+p.region,p.name,[p.english,p.key,p.nature,p.people,p.economy].join(" "),countryLink(p.key)]))),
     add("世界地图",import("./world-data.js").then(({worldSearch})=>worldSearch())),
     add("笔记",import("./notes.js").then(m=>m.allNotes()).then(list => list.map(n => ["笔记", n.title || n.content.slice(0,32),n.content+" "+(n.folder||"")+" "+n.tags.join(" "),"/bren/notes/"+(params.get("space")==="local"?"?space=local":"")+"#n-"+encodeURIComponent(n.id)]))),
     add("新闻",import("./news.js").then(async({edition,articleLink})=>{

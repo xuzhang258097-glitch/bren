@@ -1,6 +1,6 @@
-import { $, esc } from "./common.js";
+import { $ } from "./common.js";
 
-// Official public embed interface. No boundary files, private study data or search terms are sent.
+// Use the original project’s embedded views for people and city journeys.
 const base="https://deanchen.me/jiangshan-map/";
 const project="https://github.com/DeanChensj/jiangshan-map";
 export const views=[
@@ -61,55 +61,17 @@ export function atlasUrl(index,embed=true) {
 }
 export function mountAtlas(index) {
   const panel=$("#atlas");
-  if(!panel)return;
-  let active=/^\d+$/.test(index)&&flat[Number(index)] ? Number(index):defaultTopic;
-  const sources=`<div class="atlas-credits"><span>轻点地图开始操作，拖动底部时间轴切换年份。历史疆域仅供示意。</span>
-    <div><button type="button" id="reload-map">重新加载地图</button><a href="${project}" target="_blank" rel="noopener noreferrer">江山时序 · 开源项目</a></div></div>`;
-  panel.innerHTML=`<div class="atlas-head"><h2>江山时序</h2>
-    <div class="atlas-settings"><select id="atlas-scene" aria-label="选择朝代、人物或城市">${views.map(([name,opts])=>`<optgroup label="${name}">${opts.map(o=>`<option value="${flat.indexOf(o)}">${o[0]}</option>`).join("")}</optgroup>`).join("")}</select>
-    <button type="button" id="expand-map">放大地图</button></div></div>
-    <div class="atlas-stage"><dialog open class="surface atlas-modal" aria-label="江山时序地图">
-      <div class="bar"><strong></strong><button type="button" id="close-map" autofocus>关闭</button></div>
-      <div id="map-seat"></div><span id="map-loading" role="status" hidden>正在载入江山时序…</span></dialog>
-    <aside id="atlas-guide" aria-live="polite"></aside></div>${sources}`;
-  const selector=$("#atlas-scene"), modal=$(".atlas-modal");
-  function loadMap() {
-    const frame=document.createElement("iframe");
-    const loading=$("#map-loading");
-    loading.hidden=false;
-    frame.className="atlas-frame";
-    frame.loading="lazy";
-    frame.title="江山时序 · "+flat[active][0];
-    frame.referrerPolicy="no-referrer";
-    frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
-    frame.onload=()=>{if(frame.isConnected)loading.hidden=true};
-    frame.src=atlasUrl(active);
-    $("#map-seat").replaceChildren(frame);
-  }
-  function render() {
-    const [title,query,tip,course,cTitle,story,sTitle]=flat[active];
-    selector.value=String(active);
-    const time=query.year?(query.year<0?"公元前"+Math.abs(query.year):query.year)+" 年":"人物行迹";
-    loadMap();
-    $("#atlas-guide").innerHTML=`<span class="fine">${time} · 读图提示</span><p>${tip}</p>
-      <a href="${jump(course)}"><small>课程</small>${cTitle}</a>
-      ${story?`<a href="${jump(story)}"><small>故事</small>${sTitle}</a>`:""}
-      <a class="link origin-atlas" href="${esc(atlasUrl(active,false))}" target="_blank" rel="noreferrer noopener">在原站打开完整地图</a>`;
-    modal.querySelector("strong").textContent=title;
-  }
-  selector.onchange=()=>{
-    active=Number(selector.value);
-    history.replaceState(null,"",scenePath(active));
-    render();
-  };
-  $("#reload-map").onclick=loadMap;
-  $("#expand-map").onclick=()=>{
-    // Keep the same browsing context, including a manually selected year or map zoom.
-    modal.close();
-    modal.showModal();
-  };
-  $("#close-map").onclick=()=>modal.close();
-  modal.onclose=()=>{if(!modal.open && modal.isConnected)modal.show()};
-  render();
-  if(location.hash==="#atlas")panel.scrollIntoView({block:"start"});
+  const topic=/^\d+$/.test(index)&&flat[Number(index)] ? Number(index):defaultTopic;
+  let dispose;
+  panel.innerHTML='<div class="fine" role="status">正在载入历史地图…</div>';
+  import("./chronicle.js").then(({startAtlas})=>{
+    if(!panel.isConnected)return;
+    dispose=startAtlas(panel,{topic,views,flat,project,base,jump,scenePath,atlasUrl});
+    if(location.hash==="#atlas"||location.hash==="#stories")$(location.hash)?.scrollIntoView({block:"start"});
+  }).catch(err=>{
+    if(!panel.isConnected)return;
+    console.error(err);
+    panel.innerHTML=`<p>历史地图暂时无法载入。<a class="link" href="${atlasUrl(topic,false)}" target="_blank" rel="noopener noreferrer">打开江山时序</a></p>`;
+  });
+  return ()=>dispose?.();
 }

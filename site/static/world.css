@@ -135,3 +135,118 @@ body:has(.world-panel:modal) {overflow:hidden}
   .world-legend span {font-size:.73rem}
 }
 @media(prefers-reduced-motion:reduce){.world-panel button,.pin-core {transition:none}}
+
+/* Shared, selectable map boundaries */
+.region-view .world-tiles image {filter:saturate(.66) brightness(1.1)}
+.world-layer [data-region] {
+  pointer-events:visiblePainted;cursor:pointer;vector-effect:non-scaling-stroke;
+  stroke:#f6fbff;stroke-width:.72;stroke-linejoin:round;fill-opacity:.65;fill-rule:evenodd
+}
+.ink-0 {fill:#8cb59e}.ink-1 {fill:#d5bf89}.ink-2 {fill:#a0adc9}
+.ink-3 {fill:#c6ae96}.ink-4 {fill:#9dbbcd}.ink-5 {fill:#b4bf93}
+.world-layer .selected {fill:#127482;fill-opacity:.88;stroke:#ecffff;stroke-width:1.6}
+.world-names :is(.country-name,.realm) {
+  fill:#1f3742;paint-order:stroke;stroke:#fbfaf4ca;stroke-width:3px;stroke-linejoin:round
+}
+@media(hover:hover) {
+  .world-layer [data-region]:not(.selected):hover {fill:#65bdbe;fill-opacity:.88;stroke-width:1.6}
+}
+.country-section {padding:12px 0;border-bottom:1px solid var(--line)}
+.world-panel .country-section h3 {font-size:1rem;margin:0 0 4px}
+.world-panel .country-section p {font-size:.92rem;line-height:1.66;margin-bottom:5px}
+.country-section dl {margin:0;font-size:.86rem}
+.country-section dl>div {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;line-height:1.85}
+.country-section dt,.country-section small {color:var(--sub)}
+.country-section small {font-size:.775rem;margin-left:7px}
+.country-section dd {margin:0;font-variant-numeric:tabular-nums}
+.country-ref {font-size:.79rem;display:flex;flex-wrap:wrap;gap:12px;color:var(--sub);margin-top:10px}
+.country-ref a {color:var(--blue);padding-block:5px}
+#world-reading .world-coords {flex-wrap:wrap;gap:3px 6px}
+#world .world-chooser select {width:0}
+
+/* The timeline stays in the same dialog when the map is expanded. */
+#atlas {margin-bottom:32px;scroll-margin-top:14px}
+.time-panel .world-header {justify-content:flex-start;gap:14px}
+.time-panel h2 {margin:0;font-size:1.19rem;letter-spacing:.04em;white-space:nowrap}
+#atlas-scene {min-height:40px;max-width:56%;font-size:.94rem;background-color:var(--hover)}
+.time-panel .world-header button {margin-left:auto}
+.time-panel .world-stage {aspect-ratio:1.68;background:#cbdaca}
+.time-panel .world-tiles image {filter:saturate(.55) sepia(.15) brightness(1.08)}
+.time-panel .world-grid,.time-panel .world-tropics {opacity:.12}
+.time-panel .world-fail {inset:0 0 auto;background:#203f4890;font-size:.8rem;padding:5px;pointer-events:none}
+.time-panel .world-layer [data-region] {stroke-width:1.05;stroke:#ffffef;fill-opacity:.78}
+.time-panel .world-layer .selected {fill:#146867;stroke-width:1.65}
+.time-panel .past-outline {fill:none;stroke:#5b2816;vector-effect:non-scaling-stroke;stroke-width:1.7;stroke-dasharray:5 4;pointer-events:none}
+.time-tools,.time-progress,.time-progress>div,.time-key,.time-key span,.time-extra {display:flex;align-items:center}
+.time-tools {position:absolute;inset:auto 10px 10px 10px;gap:1px;pointer-events:none}
+.time-tools button {pointer-events:auto}
+.time-tools button[data-time=cities] {width:auto;padding-inline:13px;margin-right:auto;font-size:.89rem}
+.time-panel .time-cities {font-size:.875rem;line-height:1.8;color:var(--sub)}
+.time-tools button {min-height:35px;width:35px;padding:0;background:#fffdf4de;color:#244452;border-radius:11px;box-shadow:0 1px 6px #112e4726}
+.time-tools button[data-map=home] {margin-right:5px}
+.time-tools .zoom-number {display:none}
+.time-progress {justify-content:space-between;margin-top:10px;gap:6px}
+.time-progress>div {gap:2px;background:var(--hover);border-radius:24px}
+.time-progress button {padding:0 11px;min-height:40px;color:var(--ink);font-size:.88rem;border-radius:20px}
+.time-progress [data-time=prev] svg {transform:rotate(180deg)}
+.time-progress [data-time=play] {color:var(--blue);font-weight:600;min-width:54px}
+.time-progress [data-time=compare] {border:1px solid var(--line)}
+#period-year {font-size:1.14rem;font-weight:590;font-variant-numeric:tabular-nums;letter-spacing:-.025em;min-width:110px}
+#period-range {display:block;width:100%;height:33px;accent-color:var(--blue);border:0;padding:0;margin:3px 0 0;cursor:ew-resize;touch-action:pan-y;background:none}
+.time-ticks {position:relative;height:32px;margin-inline:8px}
+.time-ticks button {position:absolute;transform:translateX(-50%);font-size:.79rem;min-height:32px;padding:0 5px}
+.time-ticks [data-era="0"] {left:0;transform:translateX(-24%)}
+.time-ticks [data-era="2"] {left:8.55%}.time-ticks [data-era="4"] {left:26.47%}
+.time-ticks [data-era="9"] {left:43.4%}.time-ticks [data-era="11"] {left:57.96%}
+.time-ticks [data-era="14"] {left:75.32%}.time-ticks [data-era="16"] {right:-10px;transform:none}
+.time-ticks [aria-current=true] {color:var(--blue);font-weight:650}
+#polity {font-size:1rem;min-height:42px;max-width:100%;background-color:var(--hover)}
+#atlas-guide h3 {display:flex;flex-wrap:wrap;gap:5px 10px;align-items:baseline}
+#atlas-guide small {font-size:.82rem;font-weight:400;color:var(--sub)}
+.time-key {margin:10px 0;gap:8px 16px;flex-wrap:wrap;color:var(--sub);font-size:.8rem}
+.time-key span {gap:7px}
+.time-key i {width:11px;height:11px;background:#166f6d;border-radius:3px}
+.time-key span+span i {width:19px;height:0;border-top:2px dashed currentColor;background:none}
+.time-links {margin-top:14px}
+.time-links a {border-top:1px solid var(--line);display:flex;align-items:center;font-size:.91rem;min-height:44px;gap:11px}
+.time-links a:hover,.time-extra button {color:var(--blue)}
+.time-links a:last-child {font-size:.85rem}
+.atlas-frame {display:block;border:0;width:100%;height:clamp(385px,37vw,550px);border-radius:15px;background:#dad4c3}
+.time-panel:modal .atlas-frame {height:72svh}
+@media(min-width:901px) {
+  .time-panel:modal .world-stage {max-height:calc(93svh - 245px);min-height:325px;width:100%}
+}
+@media(max-width:700px) {
+  #atlas {margin-inline:-10px}
+  .time-panel .world-header {gap:8px}
+  .time-panel h2 {font-size:1rem}
+  #atlas-scene {flex:1;max-width:60%;min-height:42px;font-size:1rem}
+  #world .layers {gap:0;flex:1}
+  #world .layers button {padding-inline:3px;flex:1;font-size:.88rem}
+  #world .world-header {gap:6px}
+  #world .world-panel [data-map=expand],.time-panel [data-map=expand] {font-size:0;width:42px;gap:0}
+  .time-panel .world-stage,.time-panel:modal .world-stage:has(.close-view) {aspect-ratio:1.18}
+  .time-tools {inset:auto 7px 7px 7px}
+  .time-tools button {height:38px;width:38px}
+  .time-progress {gap:3px}
+  .time-progress button {padding-inline:7px;font-size:.86rem}
+  .time-progress [data-time=play] {min-width:43px}
+  #period-year {min-width:0;font-size:1rem;white-space:nowrap}
+  .time-ticks [data-era="2"] {display:none}
+  .time-ticks [data-era="4"] {left:24%}
+  .time-ticks button {font-size:.78rem}
+  .time-links a {min-height:46px}
+  #atlas-guide p,.world-panel .country-section p {font-size:1rem}
+  .atlas-frame {height:52svh}
+}
+@media(max-width:370px){
+  .time-progress button {padding-inline:5px}
+  #period-year {font-size:.89rem}
+  .time-progress [data-time=play] {min-width:35px}
+  .time-progress [data-time=compare] {font-size:.8rem}
+  #world .layers button {font-size:.82rem}
+  .time-progress {display:grid;grid-template-columns:1fr auto;row-gap:4px}
+  .time-progress>div {grid-row:2;grid-column:1/-1;justify-content:space-evenly}
+  .time-progress>div button {flex:1}
+  .time-progress [data-time=compare] {padding-inline:12px}
+}
